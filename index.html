@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Book an appointment with Pico Medical Private Limited.">
+  <title>Pico Medical Private Limited | Appointment Booking</title>
+  <style>
+    :root{
+      --navy:#12345a; --blue:#1769aa; --teal:#1678ad; --green:#16845d;
+      --mint:#e9f7f5; --ink:#1c2938; --muted:#5d6b7d; --line:#d4deea;
+      --bg:#f3f7fb; --white:#ffffff;
+      --warn-bg:#fffaeb; --warn-ink:#93370d;
+      --ok-bg:#ecfdf3; --ok-ink:#067647;
+      --err-bg:#fef3f2; --err-ink:#b42318;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+    [hidden]{display:none !important}
+    a{color:var(--blue)}
+    :focus-visible{outline:2px solid #9bc9ee;outline-offset:2px}
+
+    /* Header and navigation */
+    header{background:linear-gradient(120deg,var(--navy),var(--teal));color:#fff;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    .brand{font-size:20px;font-weight:800;letter-spacing:.3px;color:#fff;text-decoration:none}
+    .brand small{display:block;font-size:12px;font-weight:400;opacity:.85;margin-top:4px}
+    nav{display:flex;gap:8px;flex-wrap:wrap}
+    nav a{color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;border:1px solid #ffffff88;font-weight:700;font-size:14px}
+    nav a:hover,nav a.active{background:#ffffff26}
+    nav a.solid{background:#fff;color:var(--navy);border-color:#fff}
+
+    /* Buttons */
+    .btn{display:inline-block;border:0;border-radius:10px;padding:13px 20px;font:inherit;font-weight:700;font-size:15px;text-decoration:none;text-align:center;cursor:pointer}
+    .btn-primary{background:var(--green);color:#fff}
+    .btn-primary:hover{filter:brightness(.95)}
+    .btn:disabled{background:#9aa7b4;cursor:not-allowed}
+    .btn-block{display:block;width:100%}
+    .btn-submit{margin-top:20px;font-size:16px;padding:14px}
+
+    /* Layout */
+    main{max-width:1000px;margin:34px auto;padding:0 18px 10px}
+    .page{display:none}
+    .page.active{display:block}
+    .hero{text-align:center;margin-bottom:28px}
+    .hero h1{font-size:clamp(26px,4vw,38px);color:var(--navy);margin:0 0 10px}
+    .hero p{color:var(--muted);max-width:660px;margin:0 auto;font-size:16px}
+    .cta{margin-top:22px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:26px}
+    .cards .panel p{margin:0;color:var(--muted)}
+    .panel{background:var(--white);border-radius:18px;padding:24px;box-shadow:0 8px 30px #183b5b12}
+    .layout{display:grid;grid-template-columns:1fr 1.3fr;gap:22px;align-items:start}
+    .auth-box{max-width:480px;margin:0 auto}
+    h2{color:var(--navy);margin:0 0 12px;font-size:21px}
+    h3{color:var(--navy);margin:0 0 8px;font-size:17px}
+    .info{background:var(--mint);border-radius:13px;padding:16px;line-height:1.65}
+    .info strong{color:var(--navy)}
+
+    /* Notices and hints */
+    .notice{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin:14px 0}
+    .notice.warn{background:var(--warn-bg);color:var(--warn-ink)}
+    .notice.ok{background:var(--ok-bg);color:var(--ok-ink)}
+    .notice.err{background:var(--err-bg);color:var(--err-ink)}
+    .notice a{color:inherit;font-weight:700}
+    .hint{font-size:13px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+
+    /* Form */
+    label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+    .req{color:var(--err-ink)}
+    input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+    input:disabled{background:#f2f4f7;color:#8a96a3;cursor:not-allowed}
+    input.invalid,select.invalid{border-color:var(--err-ink);background:#fffbfa}
+    .error{display:block;color:var(--err-ink);font-size:13px;margin-top:5px}
+    .error:empty{display:none}
+    .check{display:flex;gap:10px;align-items:flex-start;margin-top:18px}
+    .check input{width:18px;height:18px;margin:3px 0 0;flex:0 0 auto}
+    .check label{margin:0;font-weight:400;font-size:14px;line-height:1.5}
+    .privacy{margin-top:16px;font-size:13px;color:var(--muted)}
+    .privacy summary{cursor:pointer;color:var(--navy);font-weight:700}
+    .privacy p{margin:8px 0 0;line-height:1.6}
+    /* Hidden honeypot field: people never see it, simple bots often fill it */
+    .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+
+    footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 15px}
+
+    @media (max-width:720px){
+      header{padding:18px 5%}
+      .brand{font-size:18px}
+      .layout{grid-template-columns:1fr}
+      main{margin:24px auto}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#home">PICO MEDICAL PRIVATE LIMITED<small>Appointment booking portal</small></a>
+  <nav aria-label="Main">
+    <a href="#home" data-page="home">Home</a>
+    <a href="#book" data-page="book">Book Appointment</a>
+    <a href="#login" data-page="login">Login</a>
+    <a href="#signup" data-page="signup" class="solid">Sign Up</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ================= HOME ================= -->
+  <section class="page" id="home" aria-labelledby="home-title">
+    <div class="hero">
+      <h1 id="home-title">Welcome to Pico Medical</h1>
+      <p>Choose your preferred date and time, then send your appointment request through WhatsApp. Your request is confirmed only after the clinic replies.</p>
+      <div class="cta"><a class="btn btn-primary" href="#book">Book an Appointment</a></div>
+    </div>
+
+    <div class="cards">
+      <div class="panel">
+        <h3>Clinic Hours</h3>
+        <p>Monday to Saturday<br>9:00 AM – 4:00 PM</p>
+      </div>
+      <div class="panel">
+        <h3>How It Works</h3>
+        <p>Fill in the booking form, send the pre-filled WhatsApp message, and wait for the clinic to confirm.</p>
+      </div>
+      <div class="panel">
+        <h3>Privacy First</h3>
+        <p>Do not enter symptoms, diagnoses or medical reports in the booking form.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BOOK APPOINTMENT ================= -->
+  <section class="page" id="book" aria-labelledby="book-title">
+    <div class="hero">
+      <h1 id="book-title">Book Your Appointment</h1>
+      <p>Pick a date and a time between 9:00 AM and 4:00 PM, then send your request on WhatsApp.</p>
+    </div>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2>Appointment Hours</h2>
+        <div class="info">
+          <strong>Available timing</strong><br>
+          Monday to Saturday<br>
+          9:00 AM – 4:00 PM (30-minute slots)<br><br>
+          <strong>How it works</strong><br>
+          Submit the form and WhatsApp will open with your request. <strong>Your appointment is not confirmed until the clinic replies.</strong>
+        </div>
+        <div class="notice warn">Please do not enter symptoms, diagnoses, medical reports, or other sensitive health information in this form.</div>
+      </aside>
+
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">Your Details</h2>
+
+        <form id="appointmentForm" novalidate>
+          <!-- Honeypot: hidden from people, leave empty -->
+          <div class="hp" aria-hidden="true">
+            <label for="website">Leave this field empty</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <label for="fullName">Full Name <span class="req">*</span></label>
+          <input id="fullName" name="fullName" autocomplete="name" required maxlength="80" placeholder="Enter your full name" aria-describedby="err-fullName">
+          <small class="error" id="err-fullName"></small>
+
+          <label for="work">Work / Occupation <span class="req">*</span></label>
+          <input id="work" name="work" required maxlength="80" placeholder="Enter your work or occupation" aria-describedby="err-work">
+          <small class="error" id="err-work"></small>
+
+          <label for="city">City <span class="req">*</span></label>
+          <input id="city" name="city" autocomplete="address-level2" required maxlength="80" placeholder="Enter your city" aria-describedby="err-city">
+          <small class="error" id="err-city"></small>
+
+          <label for="mobile">Mobile Number <span class="req">*</span></label>
+          <input id="mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel-national" required maxlength="18" placeholder="10-digit mobile, e.g. 9876543210" aria-describedby="err-mobile">
+          <small class="error" id="err-mobile"></small>
+
+          <label for="date">Appointment Date <span class="req">*</span></label>
+          <input id="date" name="date" type="date" required aria-describedby="err-date">
+          <small class="error" id="err-date"></small>
+          <p class="hint">Monday to Saturday only. Past dates cannot be selected.</p>
+
+          <label for="time">Preferred Time <span class="req">*</span></label>
+          <select id="time" name="time" required aria-describedby="err-time">
+            <option value="">Select a time</option>
+          </select>
+          <small class="error" id="err-time"></small>
+          <p class="hint">Slots are every 30 minutes. Times that have already passed today are unavailable.</p>
+
+          <div class="check">
+            <input type="checkbox" id="consent" name="consent" required aria-describedby="err-consent">
+            <label for="consent">I have read the privacy notice and agree that my name, occupation, city, mobile number and requested date and time will be sent to Pico Medical through WhatsApp to request an appointment. I understand the request is not confirmed until the clinic replies.</label>
+          </div>
+          <small class="error" id="err-consent"></small>
+
+          <details class="privacy">
+            <summary>Privacy notice</summary>
+            <p>The details you enter are used only to prepare your appointment request. This page does not store them on any server. When you press the button, WhatsApp opens with a message that you send to the clinic, and the clinic handles that message under its own privacy practices. Please do not include medical information. To ask for correction or deletion of your details, contact the clinic on WhatsApp at +91 99911 06462.</p>
+          </details>
+
+          <button class="btn btn-primary btn-block btn-submit" type="submit">Send Request on WhatsApp</button>
+        </form>
+
+        <div id="formStatus" class="notice" role="status" aria-live="polite" hidden></div>
+        <p class="hint">Submitting opens WhatsApp with a pre-filled message. It does not confirm or save a booking.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= LOGIN (preview) ================= -->
+  <section class="page" id="login" aria-labelledby="login-title">
+    <div class="hero">
+      <h1 id="login-title">Login</h1>
+    </div>
+    <div class="panel auth-box">
+      <div class="notice warn">Login is not active yet. Secure accounts need a backend authentication service and a database, so this page does not accept or save any details.</div>
+      <form id="loginForm">
+        <label for="loginMobile">Mobile Number</label>
+        <input id="loginMobile" type="tel" placeholder="Enter mobile number" disabled>
+        <button class="btn btn-primary btn-block btn-submit" type="submit" disabled>Send OTP (coming soon)</button>
+      </form>
+      <p class="hint">New here? <a href="#signup">Go to Sign Up</a></p>
+    </div>
+  </section>
+
+  <!-- ================= SIGN UP (preview) ================= -->
+  <section class="page" id="signup" aria-labelledby="signup-title">
+    <div class="hero">
+      <h1 id="signup-title">Create an Account</h1>
+    </div>
+    <div class="panel auth-box">
+      <div class="notice warn">Sign Up is not active yet. Account creation needs a backend, OTP verification and a database, so this page does not save any details.</div>
+      <form id="signupForm">
+        <label for="signupName">Full Name</label>
+        <input id="signupName" type="text" placeholder="Enter your full name" disabled>
+        <label for="signupMobile">Mobile Number</label>
+        <input id="signupMobile" type="tel" placeholder="Enter mobile number" disabled>
+        <label for="signupCity">City</label>
+        <input id="signupCity" type="text" placeholder="Enter your city" disabled>
+        <button class="btn btn-primary btn-block btn-submit" type="submit" disabled>Create Account (coming soon)</button>
+      </form>
+      <p class="hint">Already registered? <a href="#login">Go to Login</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div>Clinic WhatsApp: +91 99911 06462</div>
+  <div>© <span id="year"></span> Pico Medical Private Limited. All rights reserved.</div>
+</footer>
+
+<script>
+  // ---------- Settings (edit here) ----------
+  const CONFIG = {
+    WHATSAPP_NUMBER: "919991106462", // India: country code 91 + 10-digit number, no "+" or spaces
+    TIMEZONE: "Asia/Kolkata",        // clinic time zone, used for "today" and passed-slot checks
+    OPEN_MINUTES: 9 * 60,            // 9:00 AM
+    LAST_SLOT_MINUTES: 16 * 60,      // 4:00 PM is the last slot start time
+    SLOT_STEP_MINUTES: 30,           // slot length
+    SUNDAY: 0                        // JavaScript weekday number for Sunday (clinic closed)
+  };
+
+  // ---------- Helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const val = (id) => $(id).value.trim();
+  const NAME_RE = /^\p{L}[\p{L}\p{M} .'-]{1,79}$/u;
+
+  // Current date (YYYY-MM-DD) and minutes since midnight in the clinic's time zone
+  function clinicNow() {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: CONFIG.TIMEZONE,
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date());
+    const get = (type) => Number(parts.find((p) => p.type === type).value);
+    return {
+      dateStr: get("year") + "-" + pad(get("month")) + "-" + pad(get("day")),
+      minutes: get("hour") * 60 + get("minute")
+    };
+  }
+
+  // "YYYY-MM-DD" -> Date at local midnight, or null if invalid (e.g. 2026-02-31)
+  function parseDate(value) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return d.getMonth() === Number(m[2]) - 1 ? d : null;
+  }
+
+  // Minutes since midnight -> "9:30 AM"
+  function formatSlot(minutes) {
+    const h24 = Math.floor(minutes / 60);
+    const h12 = ((h24 + 11) % 12) + 1;
+    return h12 + ":" + pad(minutes % 60) + (h24 < 12 ? " AM" : " PM");
+  }
+
+  // Accepts 10 digits, +91, 91 or 0 prefix; returns the 10-digit number or "" if invalid characters
+  function normalizeMobile(raw) {
+    const s = raw.trim();
+    if (!/^\+?[\d\s()-]+$/.test(s)) return "";
+    let digits = s.replace(/\D/g, "");
+    if (s.startsWith("+91")) digits = digits.slice(2);
+    else if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+    else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+    return digits;
+  }
+  const isValidMobile = (raw) => /^[6-9]\d{9}$/.test(normalizeMobile(raw));
+
+  // ---------- Time slots ----------
+  function buildSlots() {
+    const select = $("time");
+    for (let t = CONFIG.OPEN_MINUTES; t <= CONFIG.LAST_SLOT_MINUTES; t += CONFIG.SLOT_STEP_MINUTES) {
+      const option = new Option(formatSlot(t), formatSlot(t));
+      option.dataset.minutes = String(t);
+      select.add(option);
+    }
+  }
+
+  // For today's date, disable slots whose start time has already passed
+  function refreshSlots() {
+    const now = clinicNow();
+    const isToday = $("date").value === now.dateStr;
+    const select = $("time");
+    for (const option of select.options) {
+      if (!option.dataset.minutes) continue;
+      option.disabled = isToday && Number(option.dataset.minutes) <= now.minutes;
+    }
+    if (select.selectedOptions.length && select.selectedOptions[0].disabled) select.value = "";
+  }
+
+  // ---------- Validation ----------
+  const RULES = {
+    fullName: () => NAME_RE.test(val("fullName"))
+      ? "" : "Enter your full name (2–80 characters; letters, spaces, . ' - only).",
+    work: () => val("work").length >= 2
+      ? "" : "Enter your work or occupation (at least 2 characters).",
+    city: () => val("city").length >= 2
+      ? "" : "Enter your city (at least 2 characters).",
+    mobile: () => isValidMobile(val("mobile"))
+      ? "" : "Enter a valid 10-digit mobile number (you may add +91).",
+    date: () => {
+      const value = $("date").value;
+      const d = parseDate(value);
+      if (!d) return "Choose a valid appointment date.";
+      if (value < clinicNow().dateStr) return "Please choose today or a future date.";
+      if (d.getDay() === CONFIG.SUNDAY) return "The clinic is closed on Sundays. Please choose Monday to Saturday.";
+      return "";
+    },
+    time: () => $("time").value ? "" : "Select an available appointment time.",
+    consent: () => $("consent").checked ? "" : "Please accept the privacy notice to continue."
+  };
+
+  function setError(id, message) {
+    const field = $(id);
+    field.classList.toggle("invalid", Boolean(message));
+    field.setAttribute("aria-invalid", String(Boolean(message)));
+    $("err-" + id).textContent = message;
+  }
+
+  function checkField(id) {
+    const message = RULES[id]();
+    setError(id, message);
+    return message === "";
+  }
+
+  function checkAll() {
+    let firstBad = null;
+    for (const id of Object.keys(RULES)) {
+      if (!checkField(id) && !firstBad) firstBad = id;
+    }
+    if (firstBad) $(firstBad).focus();
+    return !firstBad;
+  }
+
+  // After the first submit attempt, errors update live as the user fixes them
+  let submitAttempted = false;
+  for (const id of Object.keys(RULES)) {
+    const el = $(id);
+    const eventName = (el.type === "date" || el.type === "checkbox" || el.tagName === "SELECT") ? "change" : "input";
+    el.addEventListener(eventName, () => {
+      if (submitAttempted) checkField(id);
+    });
+  }
+  $("date").addEventListener("input", refreshSlots);
+  $("date").addEventListener("change", refreshSlots);
+
+  // ---------- Status message ----------
+  function showStatus(text, type, link) {
+    const box = $("formStatus");
+    box.className = "notice " + type;
+    box.textContent = text;
+    if (link) {
+      const a = document.createElement("a");
+      a.href = link;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = " Open WhatsApp again";
+      box.appendChild(a);
+    }
+    box.hidden = false;
+  }
+
+  // ---------- Submit: open WhatsApp with a pre-filled request ----------
+  $("appointmentForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    submitAttempted = true;
+
+    // Honeypot: a real visitor never fills this hidden field
+    if ($("website").value) return;
+
+    if (!checkAll()) {
+      showStatus("Please correct the highlighted fields and try again.", "err");
+      return;
+    }
+
+    const date = parseDate($("date").value);
+    const dateText = date.toLocaleDateString("en-IN", {
+      weekday: "long", day: "numeric", month: "long", year: "numeric"
+    });
+
+    const message = [
+      "Appointment Request - Pico Medical Private Limited",
+      "(NOT CONFIRMED until the clinic replies)",
+      "",
+      "Name: " + val("fullName"),
+      "Work / Occupation: " + val("work"),
+      "City: " + val("city"),
+      "Mobile: +91 " + normalizeMobile(val("mobile")),
+      "Requested Date: " + dateText,
+      "Preferred Time: " + $("time").value,
+      "",
+      "Please confirm availability."
+    ].join("\n");
+
+    const url = "https://wa.me/" + CONFIG.WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+    window.open(url, "_blank", "noopener,noreferrer");
+
+    showStatus(
+      "WhatsApp has opened with your request. It is NOT confirmed yet. The clinic will confirm after it replies.",
+      "ok",
+      url
+    );
+  });
+
+  // ---------- Simple page switching (hash routes: #home, #book, #login, #signup) ----------
+  const PAGES = {
+    home: "Pico Medical Private Limited | Appointment Booking",
+    book: "Book Appointment | Pico Medical Private Limited",
+    login: "Login | Pico Medical Private Limited",
+    signup: "Sign Up | Pico Medical Private Limited"
+  };
+
+  function showPage() {
+    const requested = location.hash.slice(1);
+    const name = Object.prototype.hasOwnProperty.call(PAGES, requested) ? requested : "home";
+    for (const key of Object.keys(PAGES)) {
+      $(key).classList.toggle("active", key === name);
+    }
+    document.querySelectorAll("nav a[data-page]").forEach((a) => {
+      a.classList.toggle("active", a.dataset.page === name);
+    });
+    document.title = PAGES[name];
+  }
+
+  // ---------- Start ----------
+  $("year").textContent = new Date().getFullYear();
+  $("date").min = clinicNow().dateStr;
+  buildSlots();
+  refreshSlots();
+  setInterval(refreshSlots, 60 * 1000);
+  window.addEventListener("hashchange", () => {
+    showPage();
+    window.scrollTo(0, 0);
+  });
+  showPage();
+</script>
+</body>
+</html>
